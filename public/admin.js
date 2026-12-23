@@ -323,7 +323,7 @@ function ubicarEnMapa(volar = false) {
       attributionControl: { compact: true },
     });
     miniMapa.addControl(new maplibregl.NavigationControl({ showCompass: false }));
-    pin = new maplibregl.Marker({ color: '#1F7A4D', draggable: true });
+    pin = new maplibregl.Marker({ color: '#0F5C3F', draggable: true });
     pin.on('dragend', () => {
       const p = pin.getLngLat();
       $('f-lat').value = p.lat.toFixed(7);

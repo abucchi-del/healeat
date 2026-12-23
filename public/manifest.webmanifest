@@ -1,11 +1,11 @@
 {
-  "name": "Dónde comer — Restaurantes por dieta",
-  "short_name": "Dónde comer",
+  "name": "HealEat: dónde comer según tu dieta",
+  "short_name": "HealEat",
   "description": "Encontrá locales aptos para celíacos y otras dietas en CABA",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#1F7A4D",
+  "theme_color": "#0F5C3F",
   "lang": "es-AR",
   "icons": [{ "src": "/assets/icono.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
 }

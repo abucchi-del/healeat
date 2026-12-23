@@ -1,4 +1,4 @@
-# Dónde comer (HealEat)
+# HealEat
 
 App para encontrar locales aptos para celíacos y otras dietas en CABA: mapa, lista,
 ficha de cada local y un panel de admin para cargar y corregir datos.

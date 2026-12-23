@@ -3,14 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Restaurantes por dieta</title>
+  <title>HealEat: dónde comer según tu dieta</title>
   <meta name="description" content="Encontrá locales aptos para celíacos y otras dietas en CABA">
-  <meta name="theme-color" content="#1F7A4D">
+  <meta name="theme-color" content="#0F5C3F">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Dónde comer">
+  <meta name="apple-mobile-web-app-title" content="HealEat">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/assets/icono.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css">
   <link rel="stylesheet" href="/estilos.css">
@@ -18,38 +20,44 @@
 <body>
   <header class="barra">
     <button class="icono-btn" id="volver" aria-label="Volver" hidden><i class="mdi mdi-arrow-left"></i></button>
-    <h1 id="titulo">Dónde comer</h1>
+    <a class="marca" href="/" data-link aria-label="HealEat, inicio"><i class="mdi mdi-silverware-fork-knife"></i>HealEat</a>
+    <label class="buscador" id="buscador">
+      <i class="mdi mdi-magnify"></i>
+      <input id="buscar" type="search" placeholder="Buscá un local, barrio o calle" aria-label="Buscar un local, barrio o calle" autocomplete="off">
+    </label>
+    <button class="icono-btn" id="ver-favoritos" aria-pressed="false" aria-label="Ver mis favoritos"><i class="mdi mdi-heart-outline"></i></button>
     <button class="icono-btn" id="sugerir" aria-label="Sugerir un local o contarnos algo"><i class="mdi mdi-message-processing-outline"></i></button>
   </header>
 
-  <!-- Filtros: se ven en mapa y lista -->
   <div class="filtros" id="filtros">
-    <div class="chips" id="chips-dieta" role="radiogroup" aria-label="Dieta"></div>
-    <div class="chips" id="chips-nivel" role="radiogroup" aria-label="Nivel"></div>
+    <div class="chips" id="chips-dieta" role="group" aria-label="Dieta"></div>
+    <div class="niveles" id="chips-nivel" role="group" aria-label="Nivel"></div>
   </div>
 
   <main>
-    <section id="vista-mapa" class="vista">
-      <div id="mapa"></div>
-      <div class="tarjeta-flotante" id="tarjeta-mapa" hidden></div>
-      <p class="aviso-carga" id="carga">Cargando locales…</p>
-    </section>
-
-    <section id="vista-lista" class="vista" hidden>
-      <button class="link-btn" id="cercania"><i class="mdi mdi-crosshairs-gps"></i> Ordenar por cercanía</button>
-      <p class="contador" id="contador"></p>
+    <section id="vista-lista" class="vista" aria-label="Lista de locales">
+      <div class="lista-cab">
+        <p class="contador" id="contador" role="status">Cargando locales…</p>
+        <button class="link-btn" id="cercania" aria-pressed="false"><i class="mdi mdi-crosshairs-gps"></i>Más cerca</button>
+      </div>
       <ul class="lista" id="lista"></ul>
     </section>
 
-    <section id="vista-ficha" class="vista" hidden></section>
+    <section id="vista-ficha" class="vista" aria-label="Ficha del local" hidden></section>
+
+    <section id="vista-mapa" class="vista" aria-label="Mapa">
+      <div id="mapa"></div>
+      <p class="leyenda"><span class="punto cien"><i class="mdi mdi-check-bold"></i></span>100% <span class="punto opc"></span>Con opciones</p>
+      <div class="tarjeta-flotante" id="tarjeta-mapa" hidden></div>
+    </section>
   </main>
 
-  <nav class="nav-inferior" id="nav">
+  <nav class="nav-inferior" id="nav" aria-label="Vistas">
     <a href="/" data-vista="mapa"><i class="mdi mdi-map"></i><span>Mapa</span></a>
     <a href="/lista" data-vista="lista"><i class="mdi mdi-format-list-bulleted"></i><span>Lista</span></a>
   </nav>
 
-  <dialog id="dialogo-reporte">
+  <dialog id="dialogo-reporte" aria-labelledby="reporte-titulo">
     <form method="dialog" id="form-reporte">
       <h2 id="reporte-titulo">¿Algún dato está mal?</h2>
       <p class="sutil" id="reporte-sub">Contanos qué hay que corregir y lo revisamos.</p>
