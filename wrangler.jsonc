@@ -21,7 +21,7 @@
     {
       "binding": "DB",
       "database_name": "healeat",
-      "database_id": "REEMPLAZAR_CON_EL_ID_DE_D1",
+      "database_id": "450e6140-8767-4d54-8a69-219bd26ad54a",
       "migrations_dir": "migrations"
     }
   ],
