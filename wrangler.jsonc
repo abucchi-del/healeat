@@ -1,0 +1,36 @@
+{
+  // Configuración del Worker de HealEat en Cloudflare.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "healeat",
+  "main": "src/worker.js",
+  "compatibility_date": "2025-09-01",
+
+  // Archivos estáticos: la app pública y el admin.
+  // Las rutas que no son archivos (/lista, /restaurante/...) devuelven index.html
+  // y el router del frontend decide qué mostrar.
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+
+  // Base de datos. database_id se completa una sola vez al crear la base
+  // con: npx wrangler d1 create healeat
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "healeat",
+      "database_id": "REEMPLAZAR_CON_EL_ID_DE_D1",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  "observability": { "enabled": true }
+
+  // Secretos (no van en este archivo, se cargan con `npx wrangler secret put NOMBRE`):
+  //   ADMIN_EMAIL          email para entrar al panel
+  //   ADMIN_PASSWORD       contraseña del panel
+  //   SESSION_SECRET       texto largo al azar para firmar la sesión
+  //   GOOGLE_MAPS_API_KEY  opcional: habilita "Autocompletar desde Google" en el admin
+}

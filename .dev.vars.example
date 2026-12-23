@@ -1,0 +1,5 @@
+# Copiá este archivo como .dev.vars para probar en tu compu (no se sube a GitHub).
+ADMIN_EMAIL=tu-email@ejemplo.com
+ADMIN_PASSWORD=una-contraseña-para-probar
+SESSION_SECRET=cualquier-texto-largo-al-azar
+# GOOGLE_MAPS_API_KEY=tu-api-key

@@ -1,0 +1,11 @@
+{
+  "name": "Dónde comer — Restaurantes por dieta",
+  "short_name": "Dónde comer",
+  "description": "Encontrá locales aptos para celíacos y otras dietas en CABA",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1F7A4D",
+  "lang": "es-AR",
+  "icons": [{ "src": "/assets/icono.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

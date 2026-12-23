@@ -1,0 +1,161 @@
+/* HealEat — estilos de la app pública */
+:root {
+  --verde: #1F7A4D;
+  --verde-oscuro: #17603c;
+  --verde-claro: #e6f2ec;
+  --tinta: #1d1d1b;
+  --gris: #5f6160;
+  --linea: #dcdcd8;
+  --fondo: #ffffff;
+  --tarjeta: #f3f3f1;
+  --aviso: #fff4d6;
+  --aviso-tinta: #7a5b00;
+  --radio: 12px;
+  --barra: 64px;
+  --nav: 52px;
+  color-scheme: light;
+}
+* { box-sizing: border-box; min-width: 0; }
+html, body { height: 100%; }
+body {
+  margin: 0; background: var(--fondo); color: var(--tinta);
+  font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  display: flex; flex-direction: column; overflow: hidden;
+}
+button, input, textarea, select { font: inherit; color: inherit; }
+a { color: var(--verde); }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* ---------- barra superior ---------- */
+.barra {
+  display: flex; align-items: center; gap: 8px;
+  height: var(--barra); padding: 0 16px; padding-top: env(safe-area-inset-top);
+  border-bottom: 1px solid var(--linea); flex: none; background: var(--fondo);
+}
+.barra h1 { flex: 1; margin: 0; font-size: 19px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.icono-btn {
+  width: 44px; height: 44px; border: 0; background: none; border-radius: 50%;
+  display: grid; place-items: center; cursor: pointer; color: var(--verde); font-size: 24px;
+}
+.icono-btn:hover { background: var(--verde-claro); }
+#volver { margin-left: -10px; color: var(--verde); }
+
+/* ---------- filtros ---------- */
+.filtros { flex: none; padding: 8px 0 4px; background: var(--fondo); position: relative; z-index: 2; }
+.chips { display: flex; gap: 8px; overflow-x: auto; padding: 4px 16px; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  flex: none; display: inline-flex; align-items: center; gap: 6px;
+  height: 36px; padding: 0 14px; border-radius: 999px;
+  border: 1px solid var(--linea); background: var(--fondo);
+  font-size: 15px; font-weight: 500; cursor: pointer; white-space: nowrap;
+  box-shadow: 0 1px 2px rgba(0,0,0,.06);
+}
+.chip i { font-size: 17px; color: var(--verde); }
+.chip[aria-checked="true"] { background: var(--verde); border-color: var(--verde); color: #fff; }
+.chip[aria-checked="true"] i { color: #fff; }
+.chip:focus-visible { outline: 3px solid var(--verde); outline-offset: 2px; }
+
+/* ---------- vistas ---------- */
+main { flex: 1; position: relative; overflow: hidden; }
+.vista { position: absolute; inset: 0; overflow-y: auto; }
+#vista-mapa { overflow: hidden; }
+#mapa { position: absolute; inset: 0; }
+.aviso-carga { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); margin: 0;
+  background: var(--fondo); padding: 6px 14px; border-radius: 999px; font-size: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+
+/* El mapa ocupa también el espacio detrás de los filtros */
+body.en-mapa .filtros { position: absolute; top: var(--barra); left: 0; right: 0; background: transparent; pointer-events: none; }
+body.en-mapa .filtros .chips { pointer-events: auto; }
+body.en-mapa .filtros .chip:not([aria-checked="true"]) { background: rgba(255,255,255,.96); }
+
+.tarjeta-flotante {
+  position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 3; max-width: 520px; margin: 0 auto;
+  background: var(--fondo); border-radius: var(--radio); padding: 14px 16px;
+  box-shadow: 0 4px 18px rgba(0,0,0,.18);
+}
+.tarjeta-flotante h3 { margin: 0 32px 2px 0; font-size: 18px; }
+.tarjeta-flotante .cerrar { position: absolute; top: 6px; right: 6px; }
+.tarjeta-flotante .btn { margin-top: 10px; width: 100%; }
+
+/* ---------- lista ---------- */
+#vista-lista { padding: 4px 16px 24px; }
+.link-btn { border: 0; background: none; color: var(--verde); font-weight: 600; font-size: 15px;
+  padding: 10px 0; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+.link-btn[aria-pressed="true"] { text-decoration: underline; }
+.contador { margin: 0 0 8px; color: var(--gris); font-size: 14px; }
+.lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; max-width: 900px; }
+.item {
+  display: flex; align-items: center; gap: 12px; padding: 16px;
+  background: var(--tarjeta); border-radius: var(--radio); text-decoration: none; color: inherit;
+}
+.item:hover { background: #ebebe8; }
+.item .cuerpo { flex: 1; }
+.item h3 { margin: 0 0 2px; font-size: 18px; font-weight: 600; }
+.item .dir { margin: 0; color: var(--gris); font-size: 15px; }
+.item .desc { margin: 4px 0 0; font-size: 14px; }
+.item .chev { font-size: 24px; color: var(--gris); }
+.etiquetas { margin: 6px 0 0; font-size: 14px; color: var(--verde); }
+.distancia { font-size: 13px; color: var(--gris); }
+
+/* ---------- ficha ---------- */
+#vista-ficha { padding: 20px 16px 40px; }
+.ficha { max-width: 760px; margin: 0 auto; }
+.ficha h2 { margin: 0 0 4px; font-size: 26px; line-height: 1.15; }
+.ficha .dir { margin: 0; color: var(--gris); }
+.ficha .desc { margin: 6px 0 0; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 46px; padding: 0 18px; border: 0; border-radius: 10px;
+  background: var(--verde); color: #fff; font-weight: 600; cursor: pointer; text-decoration: none;
+}
+.btn:hover { background: var(--verde-oscuro); }
+.btn.secundario { background: var(--tarjeta); color: var(--tinta); }
+.btn:disabled { opacity: .6; cursor: default; }
+.ficha .btn.llegar { width: 100%; margin: 22px 0 24px; }
+.bloque { background: var(--tarjeta); border-radius: var(--radio); padding: 16px; margin-bottom: 16px; }
+.bloque h3 { margin: 0 0 12px; font-size: 18px; }
+.dieta { padding: 6px 0; }
+.dieta + .dieta { border-top: 1px solid var(--linea); padding-top: 10px; margin-top: 4px; }
+.dieta .linea { display: flex; align-items: center; gap: 8px; }
+.dieta .linea i { color: var(--verde); font-size: 18px; }
+.dieta .nivel { color: var(--gris); font-size: 14px; }
+.insignia {
+  display: inline-flex; align-items: center; gap: 6px; margin: 8px 0 4px;
+  padding: 3px 10px; border-radius: 6px; font-size: 13.5px;
+  background: var(--aviso); color: var(--aviso-tinta);
+}
+.insignia.ok { background: var(--verde-claro); color: var(--verde-oscuro); }
+.nota { margin: 2px 0 0; font-size: 13.5px; color: var(--gris); }
+.info { display: flex; gap: 12px; align-items: flex-start; padding: 6px 0; overflow-wrap: anywhere; }
+.info i { font-size: 20px; color: var(--gris); margin-top: 1px; }
+.reportar { display: inline-flex; gap: 8px; align-items: center; color: var(--gris); font-size: 14px;
+  text-decoration: underline; background: none; border: 0; cursor: pointer; padding: 8px 0; }
+
+/* ---------- navegación inferior ---------- */
+.nav-inferior {
+  flex: none; display: grid; grid-template-columns: 1fr 1fr; height: calc(var(--nav) + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom); border-top: 1px solid var(--linea); background: var(--fondo);
+}
+.nav-inferior a { display: flex; align-items: center; justify-content: center; gap: 8px;
+  text-decoration: none; color: var(--gris); font-size: 15px; }
+.nav-inferior a i { font-size: 22px; }
+.nav-inferior a[aria-current="page"] { color: var(--verde); font-weight: 600; }
+
+/* ---------- diálogo ---------- */
+dialog { border: 0; border-radius: 16px; padding: 0; width: min(460px, calc(100% - 32px)); box-shadow: 0 10px 40px rgba(0,0,0,.25); }
+dialog::backdrop { background: rgba(0,0,0,.35); }
+dialog form { padding: 20px; display: grid; gap: 8px; }
+dialog h2 { margin: 0; font-size: 20px; }
+dialog label { font-size: 14px; font-weight: 600; margin-top: 6px; }
+dialog textarea, dialog input { width: 100%; padding: 10px 12px; border: 1px solid var(--linea); border-radius: 10px; font-size: 16px; }
+dialog textarea:focus, dialog input:focus { outline: 2px solid var(--verde); outline-offset: 0; border-color: var(--verde); }
+.acciones { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+.sutil { margin: 0; color: var(--gris); font-size: 14px; }
+.error { color: #b3261e; font-size: 14px; margin: 0; }
+.exito { color: var(--verde); font-weight: 600; }
+
+/* ---------- controles del mapa ---------- */
+.maplibregl-ctrl-group { border-radius: 10px !important; }
+.maplibregl-ctrl-bottom-right { margin-bottom: 8px; }

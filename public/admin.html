@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Admin · Dónde comer</title>
+  <meta name="theme-color" content="#1F7A4D">
+  <link rel="icon" href="/assets/icono.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css">
+  <link rel="stylesheet" href="/admin.css">
+</head>
+<body>
+  <!-- Login -->
+  <section id="pantalla-login" class="login" hidden>
+    <form id="form-login" class="caja">
+      <h1><i class="mdi mdi-map-marker"></i> Dónde comer · Admin</h1>
+      <label for="login-email">Email</label>
+      <input id="login-email" type="email" autocomplete="username" required>
+      <label for="login-pass">Contraseña</label>
+      <input id="login-pass" type="password" autocomplete="current-password" required>
+      <p class="error" id="login-error" hidden></p>
+      <button class="btn" id="login-btn">Entrar</button>
+    </form>
+  </section>
+
+  <!-- Panel -->
+  <section id="pantalla-panel" class="panel" hidden>
+    <header class="barra">
+      <strong class="marca"><i class="mdi mdi-map-marker"></i> Admin</strong>
+      <nav class="pestanas" role="tablist">
+        <button role="tab" data-tab="locales" aria-selected="true">Locales <span class="cuenta" id="cuenta-locales"></span></button>
+        <button role="tab" data-tab="reportes" aria-selected="false">Reportes <span class="cuenta alerta" id="cuenta-reportes"></span></button>
+      </nav>
+      <a class="link" href="/" target="_blank" rel="noopener">Ver la app</a>
+      <button class="link" id="salir">Salir</button>
+    </header>
+
+    <!-- Locales -->
+    <div class="tab" id="tab-locales">
+      <aside class="columna-lista" id="columna-lista">
+        <div class="herramientas">
+          <input id="buscar" type="search" placeholder="Buscar por nombre, barrio o dirección" aria-label="Buscar">
+          <button class="btn" id="nuevo"><i class="mdi mdi-plus"></i> Nuevo</button>
+        </div>
+        <div class="filtro-estado" role="radiogroup" aria-label="Estado">
+          <button data-estado="todos" aria-checked="true">Todos</button>
+          <button data-estado="activos" aria-checked="false">Visibles</button>
+          <button data-estado="ocultos" aria-checked="false">Ocultos</button>
+          <button data-estado="incompletos" aria-checked="false">Incompletos</button>
+        </div>
+        <ul class="lista" id="lista-admin"></ul>
+      </aside>
+
+      <section class="editor" id="editor">
+        <p class="vacio" id="editor-vacio">Elegí un local de la lista o creá uno nuevo.</p>
+        <form id="form-local" hidden autocomplete="off">
+          <div class="editor-cabecera">
+            <button type="button" class="icono-btn solo-movil" id="cerrar-editor" aria-label="Volver a la lista"><i class="mdi mdi-arrow-left"></i></button>
+            <h2 id="editor-titulo">Nuevo local</h2>
+            <a class="link" id="ver-en-app" target="_blank" rel="noopener" hidden>Ver ficha <i class="mdi mdi-open-in-new"></i></a>
+          </div>
+
+          <div class="google">
+            <button type="button" class="btn secundario" id="autocompletar"><i class="mdi mdi-google-maps"></i> Autocompletar desde Google</button>
+            <label class="check"><input type="checkbox" id="pisar"> Reemplazar los datos que ya tiene</label>
+            <div id="sugerencias"></div>
+          </div>
+
+          <fieldset>
+            <legend>Datos del local</legend>
+            <div class="grilla" id="campos-texto"></div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Dietas</legend>
+            <div class="grilla dietas" id="campos-dietas"></div>
+            <label for="f-verificacion">Verificación</label>
+            <select id="f-verificacion">
+              <option value="autodeclarado">Declarado por el local</option>
+              <option value="verificado">Verificado por nosotros</option>
+            </select>
+          </fieldset>
+
+          <fieldset>
+            <legend>Ubicación</legend>
+            <p class="ayuda">Tocá el mapa o arrastrá el pin para corregir la ubicación.</p>
+            <div id="mini-mapa"></div>
+            <div class="grilla dos">
+              <div><label for="f-lat">Latitud</label><input id="f-lat" inputmode="decimal"></div>
+              <div><label for="f-lng">Longitud</label><input id="f-lng" inputmode="decimal"></div>
+            </div>
+          </fieldset>
+
+          <label class="check visible"><input type="checkbox" id="f-activo" checked> Visible en la app</label>
+
+          <p class="error" id="editor-error" hidden></p>
+          <div class="acciones">
+            <button type="button" class="btn peligro" id="borrar" hidden><i class="mdi mdi-delete-outline"></i> Borrar</button>
+            <span class="estado-guardado" id="estado-guardado"></span>
+            <button class="btn" id="guardar"><i class="mdi mdi-content-save-outline"></i> Guardar</button>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <!-- Reportes -->
+    <div class="tab" id="tab-reportes" hidden>
+      <ul class="reportes" id="lista-reportes"></ul>
+    </div>
+  </section>
+
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script type="module" src="/admin.js"></script>
+</body>
+</html>
