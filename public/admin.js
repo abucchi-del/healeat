@@ -171,6 +171,8 @@ function editar(l) {
   for (const c of CAMPOS) $(`f-${c.clave}`).value = v[c.clave] ?? '';
   for (const d of DIETAS) $(`f-${d.clave}`).value = v[d.clave] ?? '';
   $('f-verificacion').value = v.verificacion || 'autodeclarado';
+  $('f-alerta-tipo').value = v.alerta_tipo || '';
+  $('f-alerta').value = v.alerta || '';
   $('f-lat').value = v.lat ?? '';
   $('f-lng').value = v.lng ?? '';
   $('f-activo').checked = l ? !!v.activo : true;
@@ -200,6 +202,8 @@ function leerFormulario() {
   for (const c of CAMPOS) v[c.clave] = $(`f-${c.clave}`).value.trim();
   for (const d of DIETAS) v[d.clave] = $(`f-${d.clave}`).value || null;
   v.verificacion = $('f-verificacion').value;
+  v.alerta_tipo = $('f-alerta-tipo').value;
+  v.alerta = $('f-alerta').value;
   v.lat = $('f-lat').value.trim();
   v.lng = $('f-lng').value.trim();
   v.activo = $('f-activo').checked;

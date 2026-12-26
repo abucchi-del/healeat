@@ -117,6 +117,14 @@ main { flex: 1; position: relative; overflow: hidden; }
 .vacio { background: var(--papel); border-radius: var(--radio); padding: 28px 20px; text-align: center; }
 .vacio p { margin: 0 0 14px; }
 
+/* ---------- alertas ---------- */
+.aviso-corto { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; font-size: 14px; font-weight: 700; color: #7A3D00; }
+.aviso { display: flex; gap: 12px; margin-top: 16px; padding: 14px 16px; border-radius: 14px; background: var(--ambar-claro); color: #5A2E00; }
+.aviso i { font-size: 22px; }
+.aviso p { margin: 2px 0 0; font-size: 15px; }
+.aviso.cierre { background: #FBE1DD; color: #7E1B12; }
+.aviso-corto.cierre { color: #A8261C; }
+
 /* ---------- ficha ---------- */
 #vista-ficha { background: var(--papel); padding: 20px 16px 40px; }
 .ficha { max-width: 680px; margin: 0 auto; }

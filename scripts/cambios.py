@@ -21,6 +21,9 @@ Formato de cambios.json (una lista; cada elemento es una acción):
       {"accion": "mostrar", "nombre": "Lado V", "direccion": "Honduras 4969"}
     ]
 
+Para avisar a los usuarios de un posible cierre, "actualizar" con
+{"alerta_tipo": "cierre", "alerta": "texto"} ("dato" para otras advertencias; "" lo saca).
+
 "actualizar", "ocultar" y "mostrar" encuentran el local por nombre + dirección
 (sin importar mayúsculas), así funcionan también con locales cargados desde el admin.
 """
@@ -35,7 +38,7 @@ NS = uuid.UUID('6f1b8c1e-4a52-4c8e-9a7e-1e2a3c4d5e6f')  # el mismo que csv_a_sql
 DIETAS = {'celiaco', 'vegano', 'vegetariano', 'keto', 'sin_lactosa',
           'sin_azucar', 'kosher', 'halal', 'organico'}
 TEXTO = {'nombre', 'direccion', 'barrio', 'descripcion', 'horario', 'telefono',
-         'instagram', 'web', 'carta', 'place_id', 'verificacion'}
+         'instagram', 'web', 'carta', 'place_id', 'verificacion', 'alerta', 'alerta_tipo'}
 NUMEROS = {'lat', 'lng'}
 MIGRACIONES = Path(__file__).resolve().parent.parent / 'migrations'
 
@@ -58,6 +61,8 @@ def valor(campo, v):
         return repr(float(str(v).replace(',', '.')))
     if campo == 'verificacion' and v not in ('autodeclarado', 'verificado'):
         sys.exit(f'verificacion debe ser "autodeclarado" o "verificado", no {v!r}')
+    if campo == 'alerta_tipo' and v not in ('', None, 'cierre', 'dato'):
+        sys.exit(f'alerta_tipo debe ser "cierre" o "dato", no {v!r}')
     if campo in TEXTO:
         return q(v)
     sys.exit(f'Campo desconocido: {campo}')

@@ -6,7 +6,7 @@ const DIETAS = ['celiaco', 'vegano', 'vegetariano', 'keto', 'sin_lactosa',
 const TEXTO = ['nombre', 'direccion', 'barrio', 'descripcion', 'horario',
   'telefono', 'instagram', 'web', 'carta', 'place_id'];
 const COLUMNAS_PUBLICAS = ['id', ...TEXTO.filter(c => c !== 'place_id'), ...DIETAS,
-  'lat', 'lng', 'verificacion', 'actualizado'];
+  'lat', 'lng', 'verificacion', 'alerta', 'alerta_tipo', 'actualizado'];
 const SESION_DIAS = 7;
 
 export default {
@@ -185,6 +185,8 @@ async function guardarLocal(req, env, id) {
   v.lat = numero(b.lat, -90, 90);
   v.lng = numero(b.lng, -180, 180);
   v.verificacion = b.verificacion === 'verificado' ? 'verificado' : 'autodeclarado';
+  v.alerta_tipo = ['cierre', 'dato'].includes(b.alerta_tipo) ? b.alerta_tipo : null;
+  v.alerta = v.alerta_tipo ? limpiar(b.alerta, 300) : null;
   v.activo = b.activo === false || b.activo === 0 ? 0 : 1;
 
   const cols = Object.keys(v);

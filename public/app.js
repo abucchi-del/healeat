@@ -81,6 +81,8 @@ function sello(d, nivel) {
     : '<span class="sello opc">Con opciones</span>';
 }
 
+const ALERTAS = { cierre: 'Puede estar cerrado', dato: 'Confirmá antes de ir' };
+
 // ---------------- favoritos (quedan en este dispositivo) ----------------
 
 function leerFavoritos() {
@@ -307,6 +309,7 @@ function tarjeta(l, d) {
           <h3>${esc(l.nombre)}</h3>
           <p class="lugar">${dist}${esc([l.direccion, l.barrio].filter(Boolean).join(' · '))}</p>
           ${desc ? `<p class="desc">${esc(desc)}</p>` : ''}
+          ${l.alerta_tipo ? `<p class="aviso-corto ${esc(l.alerta_tipo)}"><i class="mdi mdi-alert"></i>${ALERTAS[l.alerta_tipo] || ''}</p>` : ''}
           <p class="sellos">${principal ? sello(principal, l[principal.clave]) : ''}${otras.length ? `<span>También ${esc(otras.map(o => o.nombre.toLowerCase()).join(', '))}</span>` : ''}</p>
         </span>
       </a>
@@ -402,6 +405,7 @@ function pintarFicha(l) {
           <p class="lugar">${esc([tipo.nombre, l.direccion, l.barrio].filter(Boolean).join(' · '))}</p></div>
         ${corazon(l)}
       </div>
+      ${l.alerta_tipo ? `<div class="aviso ${esc(l.alerta_tipo)}" role="note"><i class="mdi mdi-alert"></i><div><strong>${ALERTAS[l.alerta_tipo] || ''}</strong>${l.alerta ? `<p>${esc(l.alerta)}</p>` : ''}</div></div>` : ''}
       ${desc ? `<p class="desc">${esc(desc)}</p>` : ''}
       <div class="atajos">
         ${boton(comoLlegar, 'mdi-navigation-variant', 'Cómo llegar', '')}
