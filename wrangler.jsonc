@@ -33,4 +33,5 @@
   //   ADMIN_PASSWORD       contraseña del panel
   //   SESSION_SECRET       texto largo al azar para firmar la sesión
   //   GOOGLE_MAPS_API_KEY  opcional: habilita "Autocompletar desde Google" en el admin
+  //                        y el puntaje y las reseñas de Google en cada ficha
 }

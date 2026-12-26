@@ -32,7 +32,7 @@ en el admin queda en la base y no vuelve al CSV.
 
 | Forma | Para qué |
 |---|---|
-| **Panel de admin** (`/admin`) | Corregir un local puntual, ocultarlo, moverle el pin en el mapa, leer los reportes. Con la API key de Google configurada, el botón *Autocompletar desde Google* trae dirección, barrio, teléfono, web, horario y ubicación. |
+| **Panel de admin** (`/admin`) | Corregir un local puntual, ocultarlo, moverle el pin en el mapa, leer los reportes, ocultar reseñas. Con la API key de Google configurada, el botón *Autocompletar desde Google* trae dirección, barrio, teléfono, web, horario y ubicación. |
 | **Pedírselo a Claude** | "Agregá tal local", "actualizá los horarios de estos cinco". Claude busca los datos, genera una migración con `scripts/cambios.py`, la sube a GitHub y Cloudflare la aplica sola. |
 | **A mano con el script** | `python3 scripts/cambios.py cambios.json "descripcion"` y subir el archivo que crea. El formato está explicado al principio del script. |
 

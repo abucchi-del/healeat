@@ -76,6 +76,7 @@ async function entrar() {
   $('pantalla-panel').hidden = false;
   await cargarLocales();
   cargarReportes();
+  cargarResenas();
   const id = new URLSearchParams(location.search).get('local');
   if (id) editar(estado.locales.find(l => l.id === id));
 }
@@ -88,7 +89,9 @@ document.querySelector('.pestanas').addEventListener('click', e => {
   for (const t of document.querySelectorAll('[data-tab]')) t.setAttribute('aria-selected', t === b);
   $('tab-locales').hidden = b.dataset.tab !== 'locales';
   $('tab-reportes').hidden = b.dataset.tab !== 'reportes';
+  $('tab-resenas').hidden = b.dataset.tab !== 'resenas';
   if (b.dataset.tab === 'reportes') cargarReportes();
+  if (b.dataset.tab === 'resenas') cargarResenas();
 });
 
 // ---------------- lista de locales ----------------
@@ -387,6 +390,33 @@ $('lista-reportes').addEventListener('click', async e => {
   b.disabled = true;
   await api(`/api/admin/reportes/${b.dataset.resolver}`, { method: 'PUT', body: { resuelto: b.dataset.valor === '1' } });
   cargarReportes();
+});
+
+// ---------------- reseñas ----------------
+
+async function cargarResenas() {
+  try {
+    const lista = await api('/api/admin/resenas');
+    $('cuenta-resenas').textContent = lista.length || '';
+    $('lista-resenas').innerHTML = lista.map(r => `
+      <li class="reporte ${r.visible ? '' : 'resuelto'}">
+        <div class="cab">
+          <strong><a href="/restaurante/${encodeURIComponent(r.local_id)}" target="_blank" rel="noopener">${esc(r.local_nombre)}</a></strong>
+          <span class="s">${r.visible ? '' : 'Oculta · '}${esc(fecha(r.creado))}</span>
+        </div>
+        <p><strong>${r.puntaje} de 5</strong> · ${esc(r.nombre)}</p>
+        <p>${esc(r.comentario)}</p>
+        <button class="btn secundario" data-resena="${r.id}" data-valor="${r.visible ? 0 : 1}">${r.visible ? 'Ocultar' : 'Volver a mostrar'}</button>
+      </li>`).join('') || '<li class="vacio">No hay reseñas todavía.</li>';
+  } catch { /* la sesión se maneja en api() */ }
+}
+
+$('lista-resenas').addEventListener('click', async e => {
+  const b = e.target.closest('[data-resena]');
+  if (!b) return;
+  b.disabled = true;
+  await api(`/api/admin/resenas/${b.dataset.resena}`, { method: 'PUT', body: { visible: b.dataset.valor === '1' } });
+  cargarResenas();
 });
 
 // ---------------- utilidades ----------------

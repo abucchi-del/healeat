@@ -81,6 +81,14 @@ function sello(d, nivel) {
     : '<span class="sello opc">Con opciones</span>';
 }
 
+const decimal = n => Number(n).toFixed(1).replace('.', ',');
+const cuantas = n => `${Number(n).toLocaleString('es-AR')} ${n === 1 ? 'reseña' : 'reseñas'}`;
+function estrellas(n) {
+  const r = Math.round(n * 2) / 2;
+  return `<span class="estrellas" role="img" aria-label="${decimal(n)} de 5 estrellas">${[1, 2, 3, 4, 5].map(i =>
+    `<i class="mdi ${r >= i ? 'mdi-star' : r >= i - 0.5 ? 'mdi-star-half-full' : 'mdi-star-outline'}"></i>`).join('')}</span>`;
+}
+
 const ALERTAS = { cierre: 'Puede estar cerrado', dato: 'Confirmá antes de ir' };
 
 // ---------------- favoritos (quedan en este dispositivo) ----------------
@@ -308,6 +316,7 @@ function tarjeta(l, d) {
         <span class="cuerpo">
           <h3>${esc(l.nombre)}</h3>
           <p class="lugar">${dist}${esc([l.direccion, l.barrio].filter(Boolean).join(' · '))}</p>
+          ${l.resenas ? `<p class="puntaje-corto"><i class="mdi mdi-star" aria-hidden="true"></i><strong>${decimal(l.puntaje)}</strong> (${cuantas(l.resenas)})</p>` : ''}
           ${desc ? `<p class="desc">${esc(desc)}</p>` : ''}
           ${l.alerta_tipo ? `<p class="aviso-corto ${esc(l.alerta_tipo)}"><i class="mdi mdi-alert"></i>${ALERTAS[l.alerta_tipo] || ''}</p>` : ''}
           <p class="sellos">${principal ? sello(principal, l[principal.clave]) : ''}${otras.length ? `<span>También ${esc(otras.map(o => o.nombre.toLowerCase()).join(', '))}</span>` : ''}</p>
@@ -418,9 +427,11 @@ function pintarFicha(l) {
         <p class="origen ${verificado ? 'ok' : ''}"><i class="mdi ${verificado ? 'mdi-check-decagram' : 'mdi-information'}"></i><span>${verificado
           ? 'Verificado por HealEat.' : 'Declarado por el local. Confirmalo antes de pedir.'}</span></p></section>
       ${info.length ? `<section class="bloque"><h3>Información</h3>${info.map(([i, t]) => `<div class="info"><i class="mdi ${i}"></i><div>${t}</div></div>`).join('')}</section>` : ''}
+      <section class="bloque" id="resenas" aria-label="Reseñas"><h3>Reseñas</h3><p class="sutil">Cargando…</p></section>
       <button class="reportar" id="reportar"><i class="mdi mdi-flag-outline"></i>¿Algún dato está mal? Avisanos</button>
     </article>`;
   $('reportar').onclick = () => abrirReporte(l);
+  cargarResenas(l);
   $('compartir').onclick = async () => {
     try {
       if (navigator.share) { await navigator.share({ title: l.nombre, url: location.href }); return; }
@@ -429,6 +440,107 @@ function pintarFicha(l) {
     } catch { /* canceló o el navegador no lo permite */ }
   };
 }
+
+// ---------------- reseñas ----------------
+
+const fechaCorta = s => new Date(s.replace(' ', 'T') + 'Z').toLocaleDateString('es-AR', { day: 'numeric', month: 'short', year: 'numeric' });
+const googleVistas = new Map(); // solo mientras la página está abierta, para no repetir la consulta
+
+async function cargarResenas(l) {
+  const caja = $('resenas');
+  let d;
+  try {
+    const res = await fetch(`/api/locales/${encodeURIComponent(l.id)}/resenas`);
+    if (!res.ok) throw new Error();
+    d = await res.json();
+  } catch {
+    if (caja.isConnected) caja.lastElementChild.textContent = 'No pudimos cargar las reseñas. Probá de nuevo en un rato.';
+    return;
+  }
+  if (!caja.isConnected) return; // ya pasó a otro local
+  Object.assign(l, { puntaje: d.puntaje, resenas: d.total });
+  caja.innerHTML = `
+    <h3>Reseñas</h3>
+    ${d.total ? `<p class="puntaje">${estrellas(d.puntaje)} <strong>${decimal(d.puntaje)}</strong> <span>${cuantas(d.total)} en HealEat</span></p>`
+      : '<p class="sutil">Todavía nadie opinó en HealEat. Contá cómo te fue.</p>'}
+    <button class="btn secundario" id="opinar"><i class="mdi mdi-pencil-outline"></i>Escribir una reseña</button>
+    ${d.resenas.map(r => `<article class="resena">
+      <p class="quien"><strong>${esc(r.nombre)}</strong> <span>${esc(fechaCorta(r.creado))}</span></p>
+      ${estrellas(r.puntaje)}<p>${esc(r.comentario)}</p></article>`).join('')}
+    <div id="resenas-google"></div>`;
+  $('opinar').onclick = () => abrirOpinion(l);
+  if (!d.google) return;
+  // Google cobra por consulta: se pide recién cuando la persona llega a esta parte.
+  const obs = new IntersectionObserver(async ([e]) => {
+    if (!e.isIntersecting) return;
+    obs.disconnect();
+    try {
+      if (!googleVistas.has(l.id)) {
+        googleVistas.set(l.id, await fetch(`/api/locales/${encodeURIComponent(l.id)}/google`).then(r => r.json()));
+      }
+      if (caja.isConnected) pintarGoogle(caja.querySelector('#resenas-google'), googleVistas.get(l.id));
+    } catch { /* sin Google, quedan las propias */ }
+  });
+  obs.observe($('opinar'));
+}
+
+function pintarGoogle(caja, g) {
+  if (!g.disponible || !g.total) return;
+  const link = (url, html) => (/^https:\/\//.test(url) ? `<a href="${esc(url)}" target="_blank" rel="noopener">${html}</a>` : html);
+  caja.className = 'google';
+  caja.innerHTML = `
+    <p class="puntaje">${estrellas(g.puntaje)} <strong>${decimal(g.puntaje)}</strong> <span>${cuantas(g.total)} en</span> ${link(g.maps, '<span class="marca-google" translate="no">Google Maps</span>')}</p>
+    ${g.resenas.length ? '<p class="sutil">Las más relevantes, según Google.</p>' : ''}
+    ${g.resenas.map(r => `<article class="resena">
+      <p class="quien">${/^https:\/\//.test(r.foto) ? `<img src="${esc(r.foto)}" alt="" width="32" height="32" loading="lazy" referrerpolicy="no-referrer">` : ''}
+        <strong>${link(r.perfil, esc(r.nombre))}</strong> <span>${esc(r.cuando)}</span></p>
+      ${r.puntaje ? estrellas(r.puntaje) : ''}${r.comentario ? `<p>${esc(r.comentario)}</p>` : ''}
+      ${r.maps ? link(r.maps, 'Ver en Google Maps') : ''}</article>`).join('')}`;
+}
+
+let opinionLocal = null;
+
+function dispositivo() {
+  let d = guardado('dispositivo', '');
+  if (!d) { d = crypto.randomUUID(); guardar('dispositivo', d); }
+  return d;
+}
+
+function abrirOpinion(l) {
+  opinionLocal = l;
+  $('form-opinion').reset();
+  $('opinion-sub').textContent = `Sobre ${l.nombre}${l.direccion ? `, ${l.direccion}` : ''}. Tu nombre y tu comentario van a ser públicos.`;
+  $('opinion-nombre').value = guardado('nombre', '');
+  $('opinion-error').hidden = true;
+  $('opinion-enviar').disabled = false;
+  $('opinion-enviar').textContent = 'Publicar';
+  $('dialogo-opinion').showModal();
+}
+
+$('opinion-cancelar').onclick = () => $('dialogo-opinion').close();
+
+$('form-opinion').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = $('opinion-enviar'), l = opinionLocal, f = new FormData(e.target);
+  btn.disabled = true; btn.textContent = 'Publicando…';
+  $('opinion-error').hidden = true;
+  try {
+    const res = await fetch(`/api/locales/${encodeURIComponent(l.id)}/resenas`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ ...Object.fromEntries(f), dispositivo: dispositivo() }),
+    });
+    if (!res.ok) throw new Error((await res.json()).error || 'No se pudo publicar');
+    guardar('nombre', f.get('nombre').trim());
+    $('dialogo-opinion').close();
+    if (ruta().id === l.id) await cargarResenas(l);
+    pintarLista();
+  } catch (err) {
+    $('opinion-error').textContent = err.message;
+    $('opinion-error').hidden = false;
+    btn.disabled = false; btn.textContent = 'Publicar';
+  }
+});
 
 // ---------------- reportes ----------------
 

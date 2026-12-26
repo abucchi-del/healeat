@@ -162,6 +162,33 @@ main { flex: 1; position: relative; overflow: hidden; }
 .reportar { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; color: var(--gris); font-size: 14.5px;
   text-decoration: underline; background: none; border: 0; cursor: pointer; padding: 0; }
 
+/* ---------- reseñas ---------- */
+.estrellas { color: var(--ambar); font-size: 18px; line-height: 1; white-space: nowrap; }
+.puntaje-corto { margin: 4px 0 0; font-size: 14.5px; color: var(--gris); }
+.puntaje-corto i { color: var(--ambar); margin-right: 3px; }
+.puntaje-corto strong { color: var(--tinta); }
+.puntaje { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin: 0 0 4px; }
+.puntaje .estrellas { font-size: 22px; }
+.puntaje > span:not(.estrellas) { color: var(--gris); font-size: 14.5px; }
+#opinar { margin: 10px 0 14px; }
+.resena { padding: 14px 0; border-top: 1px solid var(--linea); overflow-wrap: anywhere; }
+.resena p { margin: 4px 0 0; white-space: pre-line; }
+.resena .quien { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin: 0 0 4px; white-space: normal; }
+.resena .quien span { color: var(--gris); font-size: 14px; }
+.resena img { border-radius: 50%; }
+.resena > a { display: inline-block; margin-top: 6px; font-size: 14px; }
+.google { margin-top: 10px; padding: 16px 16px 2px; border-radius: 14px; background: var(--fondo); }
+.google .sutil { margin-bottom: 12px; }
+.marca-google { font: 400 15px Roboto, sans-serif; color: #1F1F1F; white-space: nowrap; }
+.elegir-estrellas { border: 0; margin: 6px 0 0; padding: 0; }
+.elegir-estrellas div { position: relative; display: flex; flex-direction: row-reverse; justify-content: flex-end; }
+.elegir-estrellas legend { padding: 0; font-size: 14px; font-weight: 700; }
+.elegir-estrellas input { position: absolute; opacity: 0; width: 1px; height: 1px; padding: 0; }
+.elegir-estrellas label { flex: none; margin: 0; padding: 2px 8px 2px 0; font-size: 38px; line-height: 1.1; color: #C3CCC1; cursor: pointer; }
+.elegir-estrellas input:checked ~ label, .elegir-estrellas label:hover, .elegir-estrellas label:hover ~ label { color: var(--ambar); }
+.elegir-estrellas input:focus-visible + label { outline: 3px solid var(--verde); border-radius: 8px; }
+.trampa { position: absolute !important; left: -9999px; width: 1px !important; height: 1px; }
+
 /* ---------- navegación inferior (celular) ---------- */
 .nav-inferior { flex: none; display: grid; grid-template-columns: 1fr 1fr; background: var(--papel);
   padding-bottom: env(safe-area-inset-bottom); border-top: 1px solid var(--linea); }

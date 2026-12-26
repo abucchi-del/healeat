@@ -12,7 +12,7 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/assets/icono.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Roboto&display=swap">
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css">
   <link rel="stylesheet" href="/estilos.css">
@@ -69,6 +69,34 @@
       <div class="acciones">
         <button type="button" class="btn secundario" id="reporte-cancelar">Cancelar</button>
         <button type="submit" class="btn" id="reporte-enviar">Enviar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dialogo-opinion" aria-labelledby="opinion-titulo">
+    <form method="dialog" id="form-opinion">
+      <h2 id="opinion-titulo">Tu reseña</h2>
+      <p class="sutil" id="opinion-sub"></p>
+      <fieldset class="elegir-estrellas">
+        <legend>Puntaje</legend>
+        <div>
+        <!-- De 5 a 1: el CSS las muestra al revés para pintar las anteriores -->
+        <input type="radio" name="puntaje" value="5" id="e5" required><label for="e5" aria-label="5 estrellas"><i class="mdi mdi-star"></i></label>
+        <input type="radio" name="puntaje" value="4" id="e4"><label for="e4" aria-label="4 estrellas"><i class="mdi mdi-star"></i></label>
+        <input type="radio" name="puntaje" value="3" id="e3"><label for="e3" aria-label="3 estrellas"><i class="mdi mdi-star"></i></label>
+        <input type="radio" name="puntaje" value="2" id="e2"><label for="e2" aria-label="2 estrellas"><i class="mdi mdi-star"></i></label>
+        <input type="radio" name="puntaje" value="1" id="e1"><label for="e1" aria-label="1 estrella"><i class="mdi mdi-star"></i></label>
+        </div>
+      </fieldset>
+      <label for="opinion-comentario">Comentario</label>
+      <textarea id="opinion-comentario" name="comentario" rows="4" required minlength="5" maxlength="1000" placeholder="¿Qué comiste? ¿Cómo manejan tu dieta?"></textarea>
+      <label for="opinion-nombre">Tu nombre</label>
+      <input id="opinion-nombre" name="nombre" required maxlength="40" autocomplete="given-name">
+      <input class="trampa" name="sitio" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p class="error" id="opinion-error" role="alert" hidden></p>
+      <div class="acciones">
+        <button type="button" class="btn secundario" id="opinion-cancelar">Cancelar</button>
+        <button type="submit" class="btn" id="opinion-enviar">Publicar</button>
       </div>
     </form>
   </dialog>

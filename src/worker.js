@@ -8,6 +8,10 @@ const TEXTO = ['nombre', 'direccion', 'barrio', 'descripcion', 'horario',
 const COLUMNAS_PUBLICAS = ['id', ...TEXTO.filter(c => c !== 'place_id'), ...DIETAS,
   'lat', 'lng', 'verificacion', 'alerta', 'alerta_tipo', 'actualizado'];
 const SESION_DIAS = 7;
+const LARGO = { descripcion: 600, horario: 600, carta: 2000, web: 2000, instagram: 2000 }; // el resto, 300
+const RESENAS_PROPIAS = 10;   // con esta cantidad de reseñas nuestras dejan de mostrarse las de Google
+const CUPO_GOOGLE = 950;      // consultas por mes (Google regala 1.000)
+const RESENAS_POR_DIA = 10;   // máximo por conexión
 
 export default {
   async fetch(req, env) {
@@ -34,6 +38,11 @@ async function rutear(req, env, url) {
   if (p === '/api/locales' && m === 'GET') return listarPublicos(env);
   let r = p.match(/^\/api\/locales\/([\w-]+)$/);
   if (r && m === 'GET') return verPublico(env, r[1]);
+  r = p.match(/^\/api\/locales\/([\w-]+)\/resenas$/);
+  if (r && m === 'GET') return listarResenas(env, r[1]);
+  if (r && m === 'POST') return crearResena(req, env, r[1]);
+  r = p.match(/^\/api\/locales\/([\w-]+)\/google$/);
+  if (r && m === 'GET') return resenasGoogle(env, r[1]);
   if (p === '/api/reportes' && m === 'POST') return crearReporte(req, env);
 
   // ---------- sesión ----------
@@ -59,6 +68,9 @@ async function rutear(req, env, url) {
     if (p === '/api/admin/reportes' && m === 'GET') return listarReportes(env);
     r = p.match(/^\/api\/admin\/reportes\/(\d+)$/);
     if (r && m === 'PUT') return actualizarReporte(req, env, r[1]);
+    if (p === '/api/admin/resenas' && m === 'GET') return listarResenasAdmin(env);
+    r = p.match(/^\/api\/admin\/resenas\/(\d+)$/);
+    if (r && m === 'PUT') return moderarResena(req, env, r[1]);
   }
 
   throw new ErrorHttp(404, 'No encontrado');
@@ -68,7 +80,12 @@ async function rutear(req, env, url) {
 
 async function listarPublicos(env) {
   const { results } = await env.DB
-    .prepare(`SELECT ${COLUMNAS_PUBLICAS.join(', ')} FROM locales WHERE activo = 1 ORDER BY nombre COLLATE NOCASE`)
+    .prepare(`SELECT ${COLUMNAS_PUBLICAS.map(c => `l.${c}`).join(', ')}, r.puntaje, r.resenas
+      FROM locales l LEFT JOIN (
+        SELECT local_id, round(avg(puntaje), 1) AS puntaje, count(*) AS resenas
+        FROM resenas WHERE visible = 1 GROUP BY local_id
+      ) r ON r.local_id = l.id
+      WHERE l.activo = 1 ORDER BY l.nombre COLLATE NOCASE`)
     .all();
   return json(results, 200, { 'cache-control': 'public, max-age=60' });
 }
@@ -89,6 +106,126 @@ async function crearReporte(req, env) {
   await env.DB.prepare('INSERT INTO reportes (local_id, mensaje, contacto) VALUES (?, ?, ?)')
     .bind(localId, mensaje, limpiar(b.contacto, 200)).run();
   return json({ ok: true }, 201);
+}
+
+// ======================= reseñas =======================
+
+async function resumenResenas(env, id) {
+  return env.DB.prepare(`SELECT round(avg(puntaje), 1) AS puntaje, count(*) AS total
+    FROM resenas WHERE local_id = ? AND visible = 1`).bind(id).first();
+}
+
+async function listarResenas(env, id) {
+  const [resumen, { results }] = await Promise.all([
+    resumenResenas(env, id),
+    env.DB.prepare(`SELECT id, nombre, puntaje, comentario, creado FROM resenas
+      WHERE local_id = ? AND visible = 1 ORDER BY creado DESC, id DESC LIMIT 100`).bind(id).all(),
+  ]);
+  return json({ ...resumen, resenas: results, google: !!env.GOOGLE_MAPS_API_KEY && resumen.total < RESENAS_PROPIAS });
+}
+
+async function crearResena(req, env, id) {
+  if (!(req.headers.get('content-type') || '').includes('application/json')) throw new ErrorHttp(415, 'Se espera JSON');
+  const b = await cuerpo(req);
+  if (b.sitio) return json({ ok: true }, 201); // campo trampa: solo lo completan los bots
+  const nombre = limpiar(b.nombre, 40), comentario = limpiar(b.comentario, 1000);
+  const puntaje = Number(b.puntaje), dispositivo = limpiar(b.dispositivo, 64);
+  if (![1, 2, 3, 4, 5].includes(puntaje)) throw new ErrorHttp(400, 'Elegí de 1 a 5 estrellas');
+  if (!nombre) throw new ErrorHttp(400, 'Poné tu nombre');
+  if (!comentario || comentario.length < 5) throw new ErrorHttp(400, 'Contanos un poco más');
+  if (!dispositivo || dispositivo.length < 16) throw new ErrorHttp(400, 'No se pudo enviar. Recargá la página.');
+  if (!(await env.DB.prepare('SELECT 1 FROM locales WHERE id = ? AND activo = 1').bind(id).first())) {
+    throw new ErrorHttp(404, 'Local no encontrado');
+  }
+  const origen = await huella(env, `ip:${req.headers.get('cf-connecting-ip') || ''}`);
+  const { n } = await env.DB.prepare(`SELECT count(*) AS n FROM resenas
+    WHERE origen = ? AND creado > datetime('now', '-1 day')`).bind(origen).first();
+  if (n >= RESENAS_POR_DIA) throw new ErrorHttp(429, 'Ya se enviaron muchas reseñas desde tu conexión. Probá mañana.');
+  // Si ya opinó sobre este local, se reemplaza su reseña (y si estaba oculta, sigue oculta).
+  await env.DB.prepare(`INSERT INTO resenas (local_id, nombre, puntaje, comentario, dispositivo, origen)
+    VALUES (?, ?, ?, ?, ?, ?)
+    ON CONFLICT (local_id, dispositivo) DO UPDATE SET nombre = excluded.nombre, puntaje = excluded.puntaje,
+      comentario = excluded.comentario, origen = excluded.origen, creado = datetime('now')`)
+    .bind(id, nombre, puntaje, comentario, await huella(env, `d:${dispositivo}`), origen).run();
+  return json({ ok: true }, 201);
+}
+
+async function huella(env, texto) {
+  const f = await crypto.subtle.sign('HMAC', await claveHmac(env.SESSION_SECRET || 'healeat'), new TextEncoder().encode(texto));
+  return b64url(new Uint8Array(f)).slice(0, 24);
+}
+
+// Puntaje y hasta 5 reseñas de Google Maps, siempre en vivo: sus condiciones no
+// permiten guardarlos (solo el place_id). Sin API key o sin cupo, no se muestran.
+async function resenasGoogle(env, id) {
+  const nada = json({ disponible: false }, 200, { 'cache-control': 'no-store' });
+  if (!env.GOOGLE_MAPS_API_KEY) return nada;
+  const l = await env.DB.prepare('SELECT nombre, direccion, lat, lng, place_id FROM locales WHERE id = ? AND activo = 1')
+    .bind(id).first();
+  if (!l || (await resumenResenas(env, id)).total >= RESENAS_PROPIAS) return nada;
+  const placeId = l.place_id || await buscarPlaceId(env, id, l);
+  if (!placeId) return nada;
+
+  const cupo = await env.DB.prepare(`INSERT INTO google_uso (mes, consultas) VALUES (strftime('%Y-%m', 'now'), 1)
+    ON CONFLICT (mes) DO UPDATE SET consultas = consultas + 1 WHERE consultas < ${CUPO_GOOGLE} RETURNING consultas`).first();
+  if (!cupo) return nada;
+
+  const res = await fetch(`${urlPlaces(env)}/v1/places/${encodeURIComponent(placeId)}?languageCode=es`, {
+    headers: { 'x-goog-api-key': env.GOOGLE_MAPS_API_KEY, 'x-goog-fieldmask': 'rating,userRatingCount,reviews,googleMapsUri' },
+  });
+  if (!res.ok) { console.error('Places reseñas', res.status, await res.text()); return nada; }
+  const g = await res.json();
+  return json({
+    disponible: true,
+    puntaje: g.rating ?? null,
+    total: g.userRatingCount ?? 0,
+    maps: g.googleMapsUri || '',
+    resenas: (g.reviews || []).slice(0, 5).map(x => ({
+      nombre: x.authorAttribution?.displayName || 'Usuario de Google',
+      perfil: x.authorAttribution?.uri || '',
+      foto: x.authorAttribution?.photoUri || '',
+      puntaje: x.rating ?? null,
+      comentario: x.text?.text || x.originalText?.text || '',
+      cuando: x.relativePublishTimeDescription || '',
+      maps: x.googleMapsUri || '',
+    })),
+  }, 200, { 'cache-control': 'no-store' });
+}
+
+function urlPlaces(env) { return env.PLACES_URL || 'https://places.googleapis.com'; } // PLACES_URL: solo para pruebas
+
+// Pedir solo el id es gratis. Se busca a pocas cuadras del pin para no traer otra sede.
+async function buscarPlaceId(env, id, l) {
+  if (l.lat == null || l.lng == null) return null;
+  const d = 0.0025;
+  const res = await fetch(`${urlPlaces(env)}/v1/places:searchText`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GOOGLE_MAPS_API_KEY, 'x-goog-fieldmask': 'places.id' },
+    body: JSON.stringify({
+      textQuery: [l.nombre, l.direccion].filter(Boolean).join(', '), regionCode: 'AR', pageSize: 1,
+      locationRestriction: { rectangle: {
+        low: { latitude: l.lat - d, longitude: l.lng - d }, high: { latitude: l.lat + d, longitude: l.lng + d },
+      } },
+    }),
+  });
+  if (!res.ok) { console.error('Places id', res.status, await res.text()); return null; }
+  const placeId = (await res.json()).places?.[0]?.id || null;
+  if (placeId) await env.DB.prepare('UPDATE locales SET place_id = ? WHERE id = ?').bind(placeId, id).run();
+  return placeId;
+}
+
+async function listarResenasAdmin(env) {
+  const { results } = await env.DB.prepare(`
+    SELECT r.id, r.local_id, r.nombre, r.puntaje, r.comentario, r.visible, r.creado, l.nombre AS local_nombre
+    FROM resenas r JOIN locales l ON l.id = r.local_id
+    ORDER BY r.creado DESC, r.id DESC LIMIT 500`).all();
+  return json(results);
+}
+
+async function moderarResena(req, env, id) {
+  const b = await cuerpo(req);
+  await env.DB.prepare('UPDATE resenas SET visible = ? WHERE id = ?').bind(b.visible ? 1 : 0, Number(id)).run();
+  return json({ ok: true });
 }
 
 // ======================= sesión =======================
@@ -179,7 +316,7 @@ async function guardarLocal(req, env, id) {
     b = { ...previo, ...b };
   }
   const v = {};
-  for (const c of TEXTO) v[c] = limpiar(b[c], c === 'descripcion' || c === 'horario' ? 600 : 300);
+  for (const c of TEXTO) v[c] = limpiar(b[c], LARGO[c] || 300);
   if (!v.nombre) throw new ErrorHttp(400, 'El nombre es obligatorio');
   for (const d of DIETAS) v[d] = ['100', 'opciones'].includes(b[d]) ? b[d] : null;
   v.lat = numero(b.lat, -90, 90);
