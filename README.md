@@ -78,3 +78,7 @@ npm run dev                       # abre http://localhost:8787
 - **Niveles de dieta:** cada dieta guarda `100` (cocina dedicada), `opciones` o nada.
 - **Verificación:** `autodeclarado` muestra *Declarado por el local*; `verificado`
   muestra *Verificado por HealEat*.
+
+## Alertas
+
+Cada local puede tener `alerta_tipo` (`cierre` = puede estar cerrado, `dato` = otra advertencia) y `alerta` (el texto). Se ven en la lista y en la ficha. Se editan desde el admin o con `scripts/cambios.py` (`""` las saca).
